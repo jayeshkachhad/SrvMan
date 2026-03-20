@@ -8,19 +8,19 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
+    <Spinner
+        android:id="@+id/option"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        />
+
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         >
 
 
-    <Button
-        android:id="@+id/ping"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="50dp"
-        android:text="Ping"
-        />
     <Button
         android:id="@+id/btn"
         android:layout_width="0dp"
@@ -45,6 +45,12 @@
 
     </LinearLayout>
 
+    <Button
+        android:id="@+id/dbbkp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="MD DB Manual BKP" />
+
 
     <TextView
         android:layout_width="match_parent"
@@ -53,6 +59,8 @@
         android:layout_gravity="center"
         android:gravity="center"
         android:textSize="20sp"/>
+
+
 
     <ScrollView
         android:layout_width="match_parent"
@@ -67,7 +75,89 @@
             android:layout_height="wrap_content"/>
 
 
+
+
     </ScrollView>
+
+
+    <Button
+        android:id="@+id/resCheck"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SRV"
+        />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="16dp">
+
+        <FrameLayout
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_margin="8dp">
+            <ProgressBar
+                android:id="@+id/cpuProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/circular_progress_red" />
+            <TextView
+                android:id="@+id/cpuText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="0%"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_margin="8dp">
+            <ProgressBar
+                android:id="@+id/ramProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/circular_progress_blue" />
+            <TextView
+                android:id="@+id/ramText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="0%"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_margin="8dp">
+            <ProgressBar
+                android:id="@+id/storageProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/circular_progress_green" />
+            <TextView
+                android:id="@+id/storageText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="0%"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+    </LinearLayout>
 
 
 </LinearLayout>
