@@ -64,8 +64,10 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="50dp"
+        android:padding="5dp"
         android:fontFamily="monospace"
+        android:background="@drawable/hacker_button_stop"
         android:text="SECURED BY JK"
         android:textColor="#3300FF00"
         android:textSize="10sp" />

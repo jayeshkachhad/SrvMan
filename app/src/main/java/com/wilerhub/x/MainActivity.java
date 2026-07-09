@@ -1,18 +1,24 @@
 package com.wilerhub.x;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -25,7 +31,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button btn, start, stop, ping, resCheck, dbbkp;
+    private Button btn, start, stop, ping, resCheck, dbbkp, apiCheck;
     private TextView resultText, cpuText, ramText, storageText;
     private Spinner option;
 
@@ -36,8 +42,8 @@ public class MainActivity extends AppCompatActivity {
     private Handler refreshHandler = new Handler();
     private Runnable refreshRunnable;
 
-    private String host = "31.97.61.125";
-    private String pass = "Habibi##7889";
+    private String host = "";
+    private String pass = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,9 +61,9 @@ public class MainActivity extends AppCompatActivity {
         String[] languages = {"code-server", "xrdp", "nginx", "vsftpd", "pm2"};
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, languages);
+                R.layout.hacker_spinner_item, languages);
 
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        adapter.setDropDownViewResource(R.layout.hacker_spinner_item);
 
         option.setAdapter(adapter);
 
@@ -83,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
         start = findViewById(R.id.start);
         stop = findViewById(R.id.stop);
         resCheck = findViewById(R.id.resCheck);
+        apiCheck = findViewById(R.id.apiCheck);
         cpuText = findViewById(R.id.cpuText);
         ramText = findViewById(R.id.ramText);
         storageText = findViewById(R.id.storageText);
@@ -91,6 +98,13 @@ public class MainActivity extends AppCompatActivity {
         ramProgress = findViewById(R.id.ramProgress);
         storageProgress = findViewById(R.id.storageProgress);
         dbbkp = findViewById(R.id.dbbkp);
+
+        loadCredentials();
+
+        findViewById(R.id.main).setOnLongClickListener(v -> {
+            showSetupDialog();
+            return true;
+        });
 
         resCheck.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -101,32 +115,14 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btn.setOnClickListener(new View.OnClickListener() {
+        apiCheck.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-                System.out.println("Clicked");
+                Intent intent = new Intent(MainActivity.this, ApiCheckActivity.class);
+                startActivity(intent);
 
-                // Example usage inside an Activity
-                new Thread(() -> {
-                    try {
-                        SSHManager ssh = new SSHManager(host, "root", pass);
-                        String result = ssh.runCommand("sudo systemctl status " + selectedOP);
 
-                        // Update UI back on the main thread
-                        runOnUiThread(() -> {
-                            // textView.setText(result);
-                            System.out.println("Output: " + result);
-                            String status = extractServiceStatus(result);
-                            resultText.setText("Status: " + status);
-                        });
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }).start();
-
-                Toast.makeText(getApplicationContext(), "Got", Toast.LENGTH_LONG);
             }
         });
 
@@ -253,6 +249,56 @@ public class MainActivity extends AppCompatActivity {
         super.onDestroy();
         stopMonitoring(); // Always stop on destroy to prevent memory leaks
     }
+
+    private void loadCredentials() {
+        SharedPreferences sharedPreferences = getSharedPreferences("SrvManPrefs", MODE_PRIVATE);
+        host = sharedPreferences.getString("host", "");
+        pass = sharedPreferences.getString("pass", "");
+
+        if (host.isEmpty() || pass.isEmpty()) {
+            showSetupDialog();
+        }
+    }
+
+    private void showSetupDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Server Setup");
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(50, 40, 50, 10);
+
+        final EditText hostInput = new EditText(this);
+        hostInput.setHint("Host (IP or Domain)");
+        hostInput.setText(host);
+        layout.addView(hostInput);
+
+        final EditText passInput = new EditText(this);
+        passInput.setHint("Password");
+        passInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passInput.setText(pass);
+        layout.addView(passInput);
+
+        builder.setView(layout);
+
+        builder.setPositiveButton("Save", (dialog, which) -> {
+            host = hostInput.getText().toString();
+            pass = passInput.getText().toString();
+
+            SharedPreferences sharedPreferences = getSharedPreferences("SrvManPrefs", MODE_PRIVATE);
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putString("host", host);
+            editor.putString("pass", pass);
+            editor.apply();
+
+            Toast.makeText(this, "Credentials saved", Toast.LENGTH_SHORT).show();
+        });
+
+        builder.setNegativeButton("Cancel", (dialog, id) -> dialog.cancel());
+        builder.setCancelable(false);
+        builder.show();
+    }
+
     private void startMonitoring() {
         refreshRunnable = new Runnable() {
             @Override
